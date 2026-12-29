@@ -1,0 +1,31 @@
+# Solarized: https://ethanschoonover.com/solarized
+background = "#002b36"
+text = "#839496"
+offset = "#657b83"
+zero = "#586e75"
+printable = "#839496"
+whitespace = "#859900"
+control = "#6c71c4"
+high = "#268bd2"
+full = "#dc322f"
+field = "#2aa198"
+field_alt = "#d33682"
+edited = { fg = "#cb4b16", bold = true }
+cursor = { fg = "#002b36", bg = "#93a1a1", bold = true }
+cursor_inactive = { fg = "#839496", bg = "#073642" }
+selection = { bg = "#0b4865" }
+match = { bg = "#364726" }
+diff = { bg = "#422d34" }
+bookmark = { fg = "#2aa198", bold = true }
+border = "#073642"
+title = { fg = "#839496", bg = "#073642", bold = true }
+status = { fg = "#839496", bg = "#073642" }
+mode_normal = { fg = "#002b36", bg = "#268bd2", bold = true }
+mode_insert = { fg = "#002b36", bg = "#859900", bold = true }
+mode_replace = { fg = "#002b36", bg = "#dc322f", bold = true }
+mode_visual = { fg = "#002b36", bg = "#6c71c4", bold = true }
+error = { fg = "#dc322f", bold = true }
+label = "#657b83"
+entropy_low = "#657b83"
+entropy_mid = "#268bd2"
+entropy_high = "#dc322f"

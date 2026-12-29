@@ -1,0 +1,31 @@
+# One Dark, from Atom: https://github.com/atom/one-dark-syntax
+background = "#282c34"
+text = "#abb2bf"
+offset = "#828997"
+zero = "#5c6370"
+printable = "#abb2bf"
+whitespace = "#98c379"
+control = "#c678dd"
+high = "#61afef"
+full = "#e06c75"
+field = "#56b6c2"
+field_alt = "#e5c07b"
+edited = { fg = "#d19a66", bold = true }
+cursor = { fg = "#282c34", bg = "#528bff", bold = true }
+cursor_inactive = { fg = "#abb2bf", bg = "#3e4452" }
+selection = { bg = "#334659" }
+match = { bg = "#4e4a42" }
+diff = { bg = "#4d3941" }
+bookmark = { fg = "#56b6c2", bold = true }
+border = "#3e4452"
+title = { fg = "#abb2bf", bg = "#21252b", bold = true }
+status = { fg = "#abb2bf", bg = "#21252b" }
+mode_normal = { fg = "#282c34", bg = "#61afef", bold = true }
+mode_insert = { fg = "#282c34", bg = "#98c379", bold = true }
+mode_replace = { fg = "#282c34", bg = "#e06c75", bold = true }
+mode_visual = { fg = "#282c34", bg = "#c678dd", bold = true }
+error = { fg = "#e06c75", bold = true }
+label = "#828997"
+entropy_low = "#828997"
+entropy_mid = "#61afef"
+entropy_high = "#e06c75"

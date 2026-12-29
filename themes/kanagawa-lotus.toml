@@ -1,0 +1,31 @@
+# Kanagawa Lotus, the light one: https://github.com/rebelot/kanagawa.nvim
+background = "#f2ecbc"
+text = "#545464"
+offset = "#8a8980"
+zero = "#a09cac"
+printable = "#545464"
+whitespace = "#6f894e"
+control = "#624c83"
+high = "#4d699b"
+full = "#c84053"
+field = "#597b75"
+field_alt = "#b35b79"
+edited = { fg = "#cc6d00", bold = true }
+cursor = { fg = "#f2ecbc", bg = "#43436c", bold = true }
+cursor_inactive = { fg = "#545464", bg = "#d5cea3" }
+selection = { bg = "#d1d2b5" }
+match = { bg = "#eedb96" }
+diff = { bg = "#eacaa7" }
+bookmark = { fg = "#597b75", bold = true }
+border = "#d5cea3"
+title = { fg = "#545464", bg = "#e5ddb0", bold = true }
+status = { fg = "#545464", bg = "#e5ddb0" }
+mode_normal = { fg = "#f2ecbc", bg = "#4d699b", bold = true }
+mode_insert = { fg = "#f2ecbc", bg = "#6f894e", bold = true }
+mode_replace = { fg = "#f2ecbc", bg = "#c84053", bold = true }
+mode_visual = { fg = "#f2ecbc", bg = "#624c83", bold = true }
+error = { fg = "#c84053", bold = true }
+label = "#8a8980"
+entropy_low = "#8a8980"
+entropy_mid = "#4d699b"
+entropy_high = "#c84053"

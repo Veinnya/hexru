@@ -1,0 +1,31 @@
+# Dracula: https://draculatheme.com
+background = "#282a36"
+text = "#f8f8f2"
+offset = "#6272a4"
+zero = "#6272a4"
+printable = "#f8f8f2"
+whitespace = "#50fa7b"
+control = "#bd93f9"
+high = "#8be9fd"
+full = "#ff5555"
+field = "#ff79c6"
+field_alt = "#f1fa8c"
+edited = { fg = "#ffb86c", bold = true }
+cursor = { fg = "#282a36", bg = "#f8f8f2", bold = true }
+cursor_inactive = { fg = "#f8f8f2", bg = "#44475a" }
+selection = { bg = "#3c505e" }
+match = { bg = "#505447" }
+diff = { bg = "#53333c" }
+bookmark = { fg = "#ff79c6", bold = true }
+border = "#44475a"
+title = { fg = "#f8f8f2", bg = "#21222c", bold = true }
+status = { fg = "#f8f8f2", bg = "#21222c" }
+mode_normal = { fg = "#282a36", bg = "#8be9fd", bold = true }
+mode_insert = { fg = "#282a36", bg = "#50fa7b", bold = true }
+mode_replace = { fg = "#282a36", bg = "#ff5555", bold = true }
+mode_visual = { fg = "#282a36", bg = "#bd93f9", bold = true }
+error = { fg = "#ff5555", bold = true }
+label = "#6272a4"
+entropy_low = "#6272a4"
+entropy_mid = "#8be9fd"
+entropy_high = "#ff5555"

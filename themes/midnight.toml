@@ -1,0 +1,31 @@
+# Deep blue-black: warm text, cool high bytes, amber edits.
+background = "#0b0f1a"
+text = "#c6d0e4"
+offset = "#4c5b80"
+zero = "#2b3552"
+printable = "#ecd9b4"
+whitespace = "#7fc8a0"
+control = "#a78bda"
+high = "#6cb2f5"
+full = "#f0719b"
+field = "#4fd6e8"
+field_alt = "#b4f04a"
+edited = { fg = "#ffb020", bold = true }
+cursor = { fg = "#0b0f1a", bg = "#ffd479", bold = true }
+cursor_inactive = { fg = "#ffd479", bg = "#2f3b5c" }
+selection = { bg = "#263a66" }
+match = { bg = "#5b3a1c" }
+diff = { bg = "#4d1f38" }
+bookmark = { fg = "#5ee0d0", bold = true }
+border = "#26304d"
+title = { fg = "#e6ecfa", bg = "#141b2e", bold = true }
+status = { fg = "#93a1c4", bg = "#141b2e" }
+mode_normal = { fg = "#0b0f1a", bg = "#6cb2f5", bold = true }
+mode_insert = { fg = "#0b0f1a", bg = "#7fc8a0", bold = true }
+mode_replace = { fg = "#0b0f1a", bg = "#f0719b", bold = true }
+mode_visual = { fg = "#0b0f1a", bg = "#a78bda", bold = true }
+error = { fg = "#ff7a7a", bold = true }
+label = "#6f7fa8"
+entropy_low = "#3d5a80"
+entropy_mid = "#6cb2f5"
+entropy_high = "#f0719b"

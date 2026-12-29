@@ -1,0 +1,31 @@
+# Catppuccin Latte, the light one: https://catppuccin.com
+background = "#eff1f5"
+text = "#4c4f69"
+offset = "#8c8fa1"
+zero = "#acb0be"
+printable = "#4c4f69"
+whitespace = "#40a02b"
+control = "#8839ef"
+high = "#1e66f5"
+full = "#d20f39"
+field = "#179299"
+field_alt = "#7287fd"
+edited = { fg = "#fe640b", bold = true }
+cursor = { fg = "#eff1f5", bg = "#4c4f69", bold = true }
+cursor_inactive = { fg = "#4c4f69", bg = "#bcc0cc" }
+selection = { bg = "#c5d5f5" }
+match = { bg = "#ecddca" }
+diff = { bg = "#e9c4cf" }
+bookmark = { fg = "#179299", bold = true }
+border = "#bcc0cc"
+title = { fg = "#4c4f69", bg = "#e6e9ef", bold = true }
+status = { fg = "#4c4f69", bg = "#e6e9ef" }
+mode_normal = { fg = "#eff1f5", bg = "#1e66f5", bold = true }
+mode_insert = { fg = "#eff1f5", bg = "#40a02b", bold = true }
+mode_replace = { fg = "#eff1f5", bg = "#d20f39", bold = true }
+mode_visual = { fg = "#eff1f5", bg = "#8839ef", bold = true }
+error = { fg = "#d20f39", bold = true }
+label = "#8c8fa1"
+entropy_low = "#8c8fa1"
+entropy_mid = "#1e66f5"
+entropy_high = "#d20f39"

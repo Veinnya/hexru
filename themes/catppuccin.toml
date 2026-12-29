@@ -1,0 +1,31 @@
+# Catppuccin Mocha: https://catppuccin.com
+background = "#1e1e2e"
+text = "#cdd6f4"
+offset = "#7f849c"
+zero = "#585b70"
+printable = "#cdd6f4"
+whitespace = "#a6e3a1"
+control = "#cba6f7"
+high = "#89b4fa"
+full = "#f38ba8"
+field = "#94e2d5"
+field_alt = "#f5c2e7"
+edited = { fg = "#fab387", bold = true }
+cursor = { fg = "#1e1e2e", bg = "#f5e0dc", bold = true }
+cursor_inactive = { fg = "#cdd6f4", bg = "#45475a" }
+selection = { bg = "#333c57" }
+match = { bg = "#4a4548" }
+diff = { bg = "#493446" }
+bookmark = { fg = "#94e2d5", bold = true }
+border = "#45475a"
+title = { fg = "#cdd6f4", bg = "#181825", bold = true }
+status = { fg = "#cdd6f4", bg = "#181825" }
+mode_normal = { fg = "#1e1e2e", bg = "#89b4fa", bold = true }
+mode_insert = { fg = "#1e1e2e", bg = "#a6e3a1", bold = true }
+mode_replace = { fg = "#1e1e2e", bg = "#f38ba8", bold = true }
+mode_visual = { fg = "#1e1e2e", bg = "#cba6f7", bold = true }
+error = { fg = "#f38ba8", bold = true }
+label = "#7f849c"
+entropy_low = "#7f849c"
+entropy_mid = "#89b4fa"
+entropy_high = "#f38ba8"

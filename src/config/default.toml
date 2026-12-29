@@ -1,0 +1,55 @@
+# hexru configuration. Changes apply while hexru is running.
+
+# "auto" is catppuccin on a dark terminal and catppuccin-latte on a light one.
+# Built in: catppuccin, catppuccin-latte, tokyo-night, tokyo-night-day,
+# gruvbox, gruvbox-light, one-dark, one-light, solarized, solarized-light,
+# kanagawa, kanagawa-lotus, rose-pine, rose-pine-dawn, dracula, nord, vesper,
+# midnight, paper, ember, mono.
+# Add your own under [themes].
+theme = "auto"
+
+# Byte order for the inspector and number searches: "little" or "big".
+endian = "little"
+
+# The strings list shows runs of at least this many characters, from 2 to 255.
+min_string = 4
+
+# Give a file the template that fits its first bytes: true or false.
+auto_template = true
+
+[layout]
+# Bytes per row: "auto" fits the window, or a number from 1 to 256.
+# Fewer are shown if that many do not fit.
+columns = "auto"
+# Extra space after this many bytes; 0 for none.
+group = 8
+# Uppercase hex digits.
+uppercase = false
+# Show the data inspector.
+inspector = true
+# Show the entropy minimap, if bytes per row stay the same.
+minimap = true
+# Offset column: "hex" or "decimal".
+offsets = "hex"
+# Rows kept visible above and below the cursor.
+scrolloff = 3
+
+# Keys are set per mode: normal, visual, insert, replace. Separate the keys of
+# a sequence with spaces. Every action is listed in the palette (ctrl-p).
+# Use "none" to remove a binding.
+#
+# [keys.normal]
+# "g e" = "file-end"
+# "ctrl-q" = "quit"
+# "x" = "none"
+
+# A theme starts from the one it inherits and changes the roles it names.
+# Roles: background, text, offset, zero, printable, whitespace, control, high,
+# full, field, field_alt, edited, cursor, cursor_inactive, selection, match,
+# diff, bookmark, border, title, status, mode_normal, mode_insert, mode_replace,
+# mode_visual, error, label, entropy_low, entropy_mid, entropy_high.
+#
+# [themes.mine]
+# inherits = "catppuccin"
+# zero = "#303030"
+# cursor = { fg = "black", bg = "#ff8800", bold = true }

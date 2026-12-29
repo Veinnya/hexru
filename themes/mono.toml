@@ -1,0 +1,31 @@
+# No colour at all, only text attributes.
+background = {}
+text = {}
+offset = { dim = true }
+zero = { dim = true }
+printable = {}
+whitespace = { dim = true, underline = true }
+control = { italic = true }
+high = { bold = true }
+full = { bold = true, italic = true }
+field = {}
+field_alt = { bold = true, italic = true }
+edited = { bold = true, underline = true }
+cursor = { reverse = true, bold = true }
+cursor_inactive = { underline = true, bold = true }
+selection = { reverse = true }
+match = { underline = true }
+diff = { reverse = true, dim = true }
+bookmark = { bold = true }
+border = { dim = true }
+title = { bold = true }
+status = {}
+mode_normal = { reverse = true }
+mode_insert = { reverse = true, bold = true }
+mode_replace = { reverse = true, underline = true }
+mode_visual = { reverse = true, italic = true }
+error = { bold = true }
+label = { dim = true }
+entropy_low = { dim = true }
+entropy_mid = {}
+entropy_high = { bold = true }

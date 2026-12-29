@@ -1,0 +1,31 @@
+# Vesper: https://github.com/raunofreiberg/vesper
+background = "#101010"
+text = "#ffffff"
+offset = "#7e7e7e"
+zero = "#505050"
+printable = "#ffffff"
+whitespace = "#7e7e7e"
+control = "#a0a0a0"
+high = "#99ffe4"
+full = "#ff8080"
+field = "#99ffe4"
+field_alt = "#ff8080"
+edited = { fg = "#ffc799", bold = true }
+cursor = { fg = "#101010", bg = "#ffc799", bold = true }
+cursor_inactive = { fg = "#ffffff", bg = "#343434" }
+selection = { bg = "#2b403a" }
+match = { bg = "#40352b" }
+diff = { bg = "#402626" }
+bookmark = { fg = "#99ffe4", bold = true }
+border = "#343434"
+title = { fg = "#ffffff", bg = "#1c1c1c", bold = true }
+status = { fg = "#ffffff", bg = "#1c1c1c" }
+mode_normal = { fg = "#101010", bg = "#99ffe4", bold = true }
+mode_insert = { fg = "#101010", bg = "#7e7e7e", bold = true }
+mode_replace = { fg = "#101010", bg = "#ff8080", bold = true }
+mode_visual = { fg = "#101010", bg = "#a0a0a0", bold = true }
+error = { fg = "#ff8080", bold = true }
+label = "#7e7e7e"
+entropy_low = "#7e7e7e"
+entropy_mid = "#99ffe4"
+entropy_high = "#ff8080"

@@ -1,0 +1,31 @@
+# Nord: https://www.nordtheme.com
+background = "#2e3440"
+text = "#d8dee9"
+offset = "#616e88"
+zero = "#616e88"
+printable = "#d8dee9"
+whitespace = "#a3be8c"
+control = "#b48ead"
+high = "#81a1c1"
+full = "#bf616a"
+field = "#8fbcbb"
+field_alt = "#ebcb8b"
+edited = { fg = "#d08770", bold = true }
+cursor = { fg = "#2e3440", bg = "#d8dee9", bold = true }
+cursor_inactive = { fg = "#d8dee9", bg = "#4c566a" }
+selection = { bg = "#3f4a5a" }
+match = { bg = "#54524f" }
+diff = { bg = "#4b3d48" }
+bookmark = { fg = "#8fbcbb", bold = true }
+border = "#4c566a"
+title = { fg = "#d8dee9", bg = "#3b4252", bold = true }
+status = { fg = "#d8dee9", bg = "#3b4252" }
+mode_normal = { fg = "#2e3440", bg = "#81a1c1", bold = true }
+mode_insert = { fg = "#2e3440", bg = "#a3be8c", bold = true }
+mode_replace = { fg = "#2e3440", bg = "#bf616a", bold = true }
+mode_visual = { fg = "#2e3440", bg = "#b48ead", bold = true }
+error = { fg = "#bf616a", bold = true }
+label = "#616e88"
+entropy_low = "#616e88"
+entropy_mid = "#81a1c1"
+entropy_high = "#bf616a"

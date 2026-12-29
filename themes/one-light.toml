@@ -1,0 +1,31 @@
+# One Light, from Atom: https://github.com/atom/one-light-syntax
+background = "#fafafa"
+text = "#383a42"
+offset = "#696c77"
+zero = "#a0a1a7"
+printable = "#383a42"
+whitespace = "#50a14f"
+control = "#a626a4"
+high = "#4078f2"
+full = "#e45649"
+field = "#0184bc"
+field_alt = "#c18401"
+edited = { fg = "#986801", bold = true }
+cursor = { fg = "#fafafa", bg = "#526fff", bold = true }
+cursor_inactive = { fg = "#383a42", bg = "#d3d3d3" }
+selection = { bg = "#d5e0f8" }
+match = { bg = "#efe2c8" }
+diff = { bg = "#f6d9d7" }
+bookmark = { fg = "#0184bc", bold = true }
+border = "#d3d3d3"
+title = { fg = "#383a42", bg = "#f0f0f0", bold = true }
+status = { fg = "#383a42", bg = "#f0f0f0" }
+mode_normal = { fg = "#fafafa", bg = "#4078f2", bold = true }
+mode_insert = { fg = "#fafafa", bg = "#50a14f", bold = true }
+mode_replace = { fg = "#fafafa", bg = "#e45649", bold = true }
+mode_visual = { fg = "#fafafa", bg = "#a626a4", bold = true }
+error = { fg = "#e45649", bold = true }
+label = "#696c77"
+entropy_low = "#696c77"
+entropy_mid = "#4078f2"
+entropy_high = "#e45649"

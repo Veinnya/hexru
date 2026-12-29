@@ -1,0 +1,31 @@
+# Rosé Pine: https://rosepinetheme.com
+background = "#191724"
+text = "#e0def4"
+offset = "#6e6a86"
+zero = "#524f67"
+printable = "#e0def4"
+whitespace = "#31748f"
+control = "#c4a7e7"
+high = "#9ccfd8"
+full = "#eb6f92"
+field = "#ebbcba"
+field_alt = "#31748f"
+edited = { fg = "#f6c177", bold = true }
+cursor = { fg = "#191724", bg = "#e0def4", bold = true }
+cursor_inactive = { fg = "#e0def4", bg = "#403d52" }
+selection = { bg = "#333c48" }
+match = { bg = "#453935" }
+diff = { bg = "#43293a" }
+bookmark = { fg = "#ebbcba", bold = true }
+border = "#403d52"
+title = { fg = "#e0def4", bg = "#1f1d2e", bold = true }
+status = { fg = "#e0def4", bg = "#1f1d2e" }
+mode_normal = { fg = "#191724", bg = "#9ccfd8", bold = true }
+mode_insert = { fg = "#191724", bg = "#31748f", bold = true }
+mode_replace = { fg = "#191724", bg = "#eb6f92", bold = true }
+mode_visual = { fg = "#191724", bg = "#c4a7e7", bold = true }
+error = { fg = "#eb6f92", bold = true }
+label = "#6e6a86"
+entropy_low = "#6e6a86"
+entropy_mid = "#9ccfd8"
+entropy_high = "#eb6f92"

@@ -1,0 +1,31 @@
+# Light, like ink on warm paper.
+background = "#faf6ec"
+text = "#33302a"
+offset = "#a0967f"
+zero = "#d3cab4"
+printable = "#2f3a4f"
+whitespace = "#3f8f63"
+control = "#8a55b0"
+high = "#1f6fb8"
+full = "#c02f5d"
+field = "#00707a"
+field_alt = "#635c1d"
+edited = { fg = "#b85c00", bold = true }
+cursor = { fg = "#faf6ec", bg = "#33302a", bold = true }
+cursor_inactive = { fg = "#33302a", bg = "#d8ccb0" }
+selection = { bg = "#cfe0f2" }
+match = { bg = "#ffe08a" }
+diff = { bg = "#f8ccd6" }
+bookmark = { fg = "#0f8a80", bold = true }
+border = "#ddd3bb"
+title = { fg = "#33302a", bg = "#efe7d3", bold = true }
+status = { fg = "#6f6652", bg = "#efe7d3" }
+mode_normal = { fg = "#faf6ec", bg = "#1f6fb8", bold = true }
+mode_insert = { fg = "#faf6ec", bg = "#3f8f63", bold = true }
+mode_replace = { fg = "#faf6ec", bg = "#c02f5d", bold = true }
+mode_visual = { fg = "#faf6ec", bg = "#8a55b0", bold = true }
+error = { fg = "#b3261e", bold = true }
+label = "#8c8168"
+entropy_low = "#8fa9c4"
+entropy_mid = "#1f6fb8"
+entropy_high = "#c02f5d"

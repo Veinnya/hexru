@@ -1,0 +1,58 @@
+# PNG: every chunk, and the fields of the common ones.
+match = [{ bytes = "89 50 4e 47 0d 0a 1a 0a" }]
+endian = "big"
+
+[[fields]]
+name = "signature"
+type = "bytes[8]"
+
+# A described chunk is read with `at`, so that a mistake in it does not lose
+# the chunks after it.
+[[fields]]
+name = "chunks"
+until = 'type == "IEND"'
+show = "type"
+fields = [
+  { name = "length", type = "u32" },
+  { name = "type", type = "ascii[4]" },
+
+  { if = 'type == "IHDR" && length >= 13', at = "here", fields = [
+    { name = "width", type = "u32" },
+    { name = "height", type = "u32" },
+    { name = "depth", type = "u8" },
+    { name = "colour", type = "u8", values = { 0 = "grey", 2 = "RGB", 3 = "palette", 4 = "grey and alpha", 6 = "RGBA" } },
+    { name = "compression", type = "u8", values = { 0 = "deflate" } },
+    { name = "filter", type = "u8", values = { 0 = "adaptive" } },
+    { name = "interlace", type = "u8", values = { 0 = "none", 1 = "Adam7" } },
+  ] },
+  # A palette has at most 256 colours.
+  { if = 'type == "PLTE" && length <= 768', at = "here", fields = [
+    { name = "colours", repeat = "length / 3", fields = [{ name = "rgb", type = "u8[3]" }], show = "rgb" },
+  ] },
+  { if = 'type == "tEXt"', at = "here", fields = [
+    { name = "keyword", type = "cstr" },
+    { name = "text", type = "ascii[start + 8 + length - here]" },
+  ] },
+  { if = 'type == "pHYs" && length >= 9', at = "here", fields = [
+    { name = "x", type = "u32" },
+    { name = "y", type = "u32" },
+    { name = "unit", type = "u8", values = { 0 = "unknown", 1 = "metre" } },
+  ] },
+  { if = 'type == "gAMA" && length >= 4', at = "here", fields = [
+    { name = "gamma", type = "u32" },
+  ] },
+  { if = 'type == "tIME" && length >= 7', at = "here", fields = [
+    { name = "year", type = "u16" },
+    { name = "month", type = "u8" },
+    { name = "day", type = "u8" },
+    { name = "hour", type = "u8" },
+    { name = "minute", type = "u8" },
+    { name = "second", type = "u8" },
+  ] },
+
+  # Those read above, and as their data every other chunk, or one too short
+  # for its fields.
+  { skip = "length", if = 'type == "IHDR" && length >= 13 || type == "PLTE" && length <= 768 || type == "tEXt" || type == "pHYs" && length >= 9 || type == "gAMA" && length >= 4 || type == "tIME" && length >= 7' },
+  { name = "data", type = "bytes[length]", if = '!(type == "IHDR" && length >= 13 || type == "PLTE" && length <= 768 || type == "tEXt" || type == "pHYs" && length >= 9 || type == "gAMA" && length >= 4 || type == "tIME" && length >= 7)' },
+  { name = "crc", type = "u32", hex = true },
+]

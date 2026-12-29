@@ -1,0 +1,31 @@
+# Tokyo Night: https://github.com/folke/tokyonight.nvim
+background = "#1a1b26"
+text = "#c0caf5"
+offset = "#737aa2"
+zero = "#414868"
+printable = "#c0caf5"
+whitespace = "#9ece6a"
+control = "#bb9af7"
+high = "#7aa2f7"
+full = "#f7768e"
+field = "#7dcfff"
+field_alt = "#73daca"
+edited = { fg = "#ff9e64", bold = true }
+cursor = { fg = "#1a1b26", bg = "#c0caf5", bold = true }
+cursor_inactive = { fg = "#c0caf5", bg = "#3b4261" }
+selection = { bg = "#2d3650" }
+match = { bg = "#423933" }
+diff = { bg = "#462d3b" }
+bookmark = { fg = "#7dcfff", bold = true }
+border = "#3b4261"
+title = { fg = "#c0caf5", bg = "#16161e", bold = true }
+status = { fg = "#c0caf5", bg = "#16161e" }
+mode_normal = { fg = "#1a1b26", bg = "#7aa2f7", bold = true }
+mode_insert = { fg = "#1a1b26", bg = "#9ece6a", bold = true }
+mode_replace = { fg = "#1a1b26", bg = "#f7768e", bold = true }
+mode_visual = { fg = "#1a1b26", bg = "#bb9af7", bold = true }
+error = { fg = "#f7768e", bold = true }
+label = "#737aa2"
+entropy_low = "#737aa2"
+entropy_mid = "#7aa2f7"
+entropy_high = "#f7768e"

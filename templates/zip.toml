@@ -1,0 +1,144 @@
+# ZIP, so also .docx, .jar and .apk: read from the end record, through the
+# central directory, to each entry's local header and data.
+match = [{ bytes = "50 4b 03 04" }, { bytes = "50 4b 05 06" }]
+
+[[fields]]
+name = "end"
+at = 'rfind("PK\x05\x06", 65557)'
+fields = [
+  { name = "signature", type = "bytes[4]" },
+  { name = "disk", type = "u16" },
+  { name = "directory_disk", type = "u16" },
+  { name = "disk_entries", type = "u16" },
+  { name = "entries", type = "u16" },
+  { name = "directory_size", type = "u32" },
+  { name = "directory_offset", type = "u32" },
+  { name = "comment_length", type = "u16" },
+  { name = "comment", type = "ascii[comment_length]", if = "comment_length != 0" },
+]
+
+# The zip64 records, when a value does not fit the end record.
+[[fields]]
+name = "zip64_locator"
+if = "end.entries == 0xffff || end.directory_size == 0xffffffff || end.directory_offset == 0xffffffff"
+at = 'rfind("PK\x06\x07", 65577)'
+fields = [
+  { name = "signature", type = "bytes[4]" },
+  { name = "disk", type = "u32" },
+  { name = "record_offset", type = "u64" },
+  { name = "disks", type = "u32" },
+]
+
+[[fields]]
+name = "zip64_end"
+if = "end.entries == 0xffff || end.directory_size == 0xffffffff || end.directory_offset == 0xffffffff"
+at = "zip64_locator.record_offset"
+fields = [
+  { name = "signature", type = "bytes[4]" },
+  { name = "record_size", type = "u64" },
+  { name = "made_by", type = "u16" },
+  { name = "needed", type = "u16" },
+  { name = "disk", type = "u32" },
+  { name = "directory_disk", type = "u32" },
+  { name = "disk_entries", type = "u64" },
+  { name = "entries", type = "u64" },
+  { name = "directory_size", type = "u64" },
+  { name = "directory_offset", type = "u64" },
+]
+
+# Where the central directory is and how many entries it has, read again from
+# whichever end record holds them.
+[[fields]]
+name = "directory"
+fields = [
+  { if = "end.entries == 0xffff || end.directory_size == 0xffffffff || end.directory_offset == 0xffffffff", fields = [
+    { name = "count", type = "u64", at = "zip64_locator.record_offset + 32" },
+    { name = "offset", type = "u64", at = "zip64_locator.record_offset + 48" },
+  ] },
+  { if = "end.entries != 0xffff && end.directory_size != 0xffffffff && end.directory_offset != 0xffffffff", fields = [
+    { name = "count", type = "u16", at = 'rfind("PK\x05\x06", 65557) + 10' },
+    { name = "offset", type = "u32", at = 'rfind("PK\x05\x06", 65557) + 16' },
+  ] },
+]
+
+[[fields]]
+name = "entries"
+at = "directory.offset"
+repeat = "directory.count"
+show = "name"
+fields = [
+  { name = "signature", type = "bytes[4]" },
+  { name = "made_by", type = "u16" },
+  { name = "needed", type = "u16" },
+  { name = "flags", type = "u16", hex = true },
+  { name = "method", type = "u16", values = { 0 = "stored", 8 = "deflated", 9 = "deflate64", 12 = "bzip2", 14 = "LZMA", 93 = "Zstandard", 95 = "XZ", 98 = "PPMd", 99 = "AES" } },
+  { name = "time", type = "u16" },
+  { name = "date", type = "u16" },
+  { name = "crc", type = "u32", hex = true },
+  { name = "packed", type = "u32" },
+  { name = "unpacked", type = "u32" },
+  { name = "name_length", type = "u16" },
+  { name = "extra_length", type = "u16" },
+  { name = "comment_length", type = "u16" },
+  { name = "disk", type = "u16" },
+  { name = "internal", type = "u16", hex = true },
+  { name = "external", type = "u32", hex = true },
+  { name = "offset", type = "u32" },
+
+  { name = "name", type = "utf8[name_length]" },
+  { name = "extra", type = "bytes[extra_length]", if = "extra_length != 0" },
+  { name = "comment", type = "ascii[comment_length]", if = "comment_length != 0" },
+
+  # A size or offset that is all ones is in the zip64 extra record, and takes its
+  # place. The record is looked for among the first four extra records.
+  { if = "unpacked == 0xffffffff || packed == 0xffffffff || offset == 0xffffffff", at = "start + 46 + name_length", fields = [
+    { if = "extra_length >= 4", fields = [
+      { name = "extra_id", type = "u16", hex = true },
+      { name = "extra_size", type = "u16" },
+      { if = "extra_id != 1 && here + extra_size + 4 <= start + 46 + name_length + extra_length", fields = [
+        { skip = "extra_size" },
+        { name = "extra_id", type = "u16", hex = true },
+        { name = "extra_size", type = "u16" },
+      ] },
+      { if = "extra_id != 1 && here + extra_size + 4 <= start + 46 + name_length + extra_length", fields = [
+        { skip = "extra_size" },
+        { name = "extra_id", type = "u16", hex = true },
+        { name = "extra_size", type = "u16" },
+      ] },
+      { if = "extra_id != 1 && here + extra_size + 4 <= start + 46 + name_length + extra_length", fields = [
+        { skip = "extra_size" },
+        { name = "extra_id", type = "u16", hex = true },
+        { name = "extra_size", type = "u16" },
+      ] },
+      # It holds, in this order, only the values that are all ones.
+      { if = "extra_id == 1 && here + extra_size <= start + 46 + name_length + extra_length && extra_size >= 8 * ((unpacked == 0xffffffff) + (packed == 0xffffffff) + (offset == 0xffffffff))", fields = [
+        { name = "unpacked", type = "u64", if = "unpacked == 0xffffffff" },
+        { name = "packed", type = "u64", if = "packed == 0xffffffff" },
+        { name = "offset", type = "u64", if = "offset == 0xffffffff" },
+      ] },
+    ] },
+  ] },
+  # One that is still all ones was not found. There is no such name, which is
+  # reported, so that nothing is read by guessing.
+  { if = "unpacked == 0xffffffff || packed == 0xffffffff || offset == 0xffffffff", at = "here", fields = [
+    { skip = "zip64_extra_not_found" },
+  ] },
+
+  { name = "local", at = "offset", if = "offset != 0xffffffff", fields = [
+    { name = "signature", type = "bytes[4]" },
+    { name = "needed", type = "u16" },
+    { name = "flags", type = "u16", hex = true },
+    { name = "method", type = "u16", values = { 0 = "stored", 8 = "deflated", 9 = "deflate64", 12 = "bzip2", 14 = "LZMA", 93 = "Zstandard", 95 = "XZ", 98 = "PPMd", 99 = "AES" } },
+    { name = "time", type = "u16" },
+    { name = "date", type = "u16" },
+    { name = "crc", type = "u32", hex = true },
+    { name = "packed", type = "u32" },
+    { name = "unpacked", type = "u32" },
+    { name = "name_length", type = "u16" },
+    { name = "extra_length", type = "u16" },
+    { name = "name", type = "utf8[name_length]" },
+    { name = "extra", type = "bytes[extra_length]", if = "extra_length != 0" },
+    # With flag bit 3 the sizes here are zero; the central ones are right.
+    { name = "data", type = "bytes[entries[index].packed]", if = "entries[index].packed != 0xffffffff" },
+  ] },
+]

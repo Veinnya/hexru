@@ -1,0 +1,31 @@
+# Gruvbox Light: https://github.com/morhetz/gruvbox
+background = "#fbf1c7"
+text = "#3c3836"
+offset = "#928374"
+zero = "#bdae93"
+printable = "#3c3836"
+whitespace = "#79740e"
+control = "#8f3f71"
+high = "#076678"
+full = "#9d0006"
+field = "#427b58"
+field_alt = "#b57614"
+edited = { fg = "#af3a03", bold = true }
+cursor = { fg = "#fbf1c7", bg = "#3c3836", bold = true }
+cursor_inactive = { fg = "#3c3836", bg = "#d5c4a1" }
+selection = { bg = "#cad5b7" }
+match = { bg = "#edd8a3" }
+diff = { bg = "#e8c1a0" }
+bookmark = { fg = "#427b58", bold = true }
+border = "#d5c4a1"
+title = { fg = "#3c3836", bg = "#f2e5bc", bold = true }
+status = { fg = "#3c3836", bg = "#f2e5bc" }
+mode_normal = { fg = "#fbf1c7", bg = "#076678", bold = true }
+mode_insert = { fg = "#fbf1c7", bg = "#79740e", bold = true }
+mode_replace = { fg = "#fbf1c7", bg = "#9d0006", bold = true }
+mode_visual = { fg = "#fbf1c7", bg = "#8f3f71", bold = true }
+error = { fg = "#9d0006", bold = true }
+label = "#928374"
+entropy_low = "#928374"
+entropy_mid = "#076678"
+entropy_high = "#9d0006"

@@ -1,0 +1,132 @@
+# ELF, 32 and 64 bit, in either byte order.
+match = [{ bytes = "7f 45 4c 46" }]
+
+[[fields]]
+name = "ident"
+fields = [
+  { name = "magic", type = "bytes[4]" },
+  { name = "class", type = "u8", values = { 1 = "ELF32", 2 = "ELF64" } },
+  { name = "data", type = "u8", values = { 1 = "little endian", 2 = "big endian" } },
+  { name = "version", type = "u8" },
+  { name = "osabi", type = "u8" },
+  { name = "abiversion", type = "u8" },
+  { name = "padding", type = "bytes[7]" },
+]
+
+[[fields]]
+if = "ident.data == 2"
+endian = "big"
+
+[[fields]]
+name = "header"
+fields = [
+  { name = "type", type = "u16", values = { 0 = "NONE", 1 = "REL", 2 = "EXEC", 3 = "DYN", 4 = "CORE" } },
+  { name = "machine", type = "u16", values = { 0 = "none", 2 = "SPARC", 3 = "x86", 8 = "MIPS", 20 = "PowerPC", 21 = "PowerPC64", 22 = "S390", 40 = "ARM", 42 = "SuperH", 43 = "SPARC V9", 50 = "IA-64", 62 = "x86-64", 183 = "AArch64", 243 = "RISC-V", 247 = "BPF", 258 = "LoongArch" } },
+  { name = "version", type = "u32" },
+  { if = "ident.class == 1", fields = [
+    { name = "entry", type = "u32", hex = true },
+    { name = "phoff", type = "u32" },
+    { name = "shoff", type = "u32" },
+  ] },
+  { if = "ident.class == 2", fields = [
+    { name = "entry", type = "u64", hex = true },
+    { name = "phoff", type = "u64" },
+    { name = "shoff", type = "u64" },
+  ] },
+  { name = "flags", type = "u32", hex = true },
+  { name = "ehsize", type = "u16" },
+  { name = "phentsize", type = "u16" },
+  { name = "phnum", type = "u16" },
+  { name = "shentsize", type = "u16" },
+  { name = "shnum", type = "u16" },
+  { name = "shstrndx", type = "u16" },
+
+  # A number too large for its field here is in section 0, and takes its place.
+  { name = "shnum", type = "u32", at = "shoff + 20", if = "ident.class == 1 && shnum == 0 && shoff != 0" },
+  { name = "shnum", type = "u64", at = "shoff + 32", if = "ident.class == 2 && shnum == 0 && shoff != 0" },
+  { name = "shstrndx", type = "u32", at = "shoff + 24", if = "ident.class == 1 && shstrndx == 0xffff && shoff != 0" },
+  { name = "shstrndx", type = "u32", at = "shoff + 40", if = "ident.class == 2 && shstrndx == 0xffff && shoff != 0" },
+  { name = "phnum", type = "u32", at = "shoff + 28", if = "ident.class == 1 && phnum == 0xffff && shoff != 0" },
+  { name = "phnum", type = "u32", at = "shoff + 44", if = "ident.class == 2 && phnum == 0xffff && shoff != 0" },
+]
+
+[[fields]]
+name = "programs"
+if = "header.phoff != 0 && header.phnum != 0"
+at = "header.phoff"
+repeat = "header.phnum"
+size = "header.phentsize"
+show = "type"
+fields = [
+  { name = "type", type = "u32", values = { 0 = "NULL", 1 = "LOAD", 2 = "DYNAMIC", 3 = "INTERP", 4 = "NOTE", 5 = "SHLIB", 6 = "PHDR", 7 = "TLS", 0x6474e550 = "GNU_EH_FRAME", 0x6474e551 = "GNU_STACK", 0x6474e552 = "GNU_RELRO", 0x6474e553 = "GNU_PROPERTY" } },
+  { if = "ident.class == 1", fields = [
+    { name = "offset", type = "u32" },
+    { name = "vaddr", type = "u32", hex = true },
+    { name = "paddr", type = "u32", hex = true },
+    { name = "filesz", type = "u32" },
+    { name = "memsz", type = "u32" },
+    { name = "flags", type = "u32", hex = true },
+    { name = "align", type = "u32" },
+  ] },
+  { if = "ident.class == 2", fields = [
+    { name = "flags", type = "u32", hex = true },
+    { name = "offset", type = "u64" },
+    { name = "vaddr", type = "u64", hex = true },
+    { name = "paddr", type = "u64", hex = true },
+    { name = "filesz", type = "u64" },
+    { name = "memsz", type = "u64" },
+    { name = "align", type = "u64" },
+  ] },
+]
+
+# Where the section names are, read from the header of their section first.
+[[fields]]
+name = "names_offset"
+if = "ident.class == 1 && header.shstrndx != 0 && header.shstrndx < header.shnum"
+at = "header.shoff + header.shstrndx * header.shentsize + 16"
+type = "u32"
+
+[[fields]]
+name = "names_offset"
+if = "ident.class == 2 && header.shstrndx != 0 && header.shstrndx < header.shnum"
+at = "header.shoff + header.shstrndx * header.shentsize + 24"
+type = "u64"
+
+[[fields]]
+name = "sections"
+if = "header.shoff != 0 && header.shnum != 0"
+at = "header.shoff"
+repeat = "header.shnum"
+size = "header.shentsize"
+show = "label"
+fields = [
+  { name = "name", type = "u32" },
+  { name = "type", type = "u32", values = { 0 = "NULL", 1 = "PROGBITS", 2 = "SYMTAB", 3 = "STRTAB", 4 = "RELA", 5 = "HASH", 6 = "DYNAMIC", 7 = "NOTE", 8 = "NOBITS", 9 = "REL", 10 = "SHLIB", 11 = "DYNSYM", 14 = "INIT_ARRAY", 15 = "FINI_ARRAY", 16 = "PREINIT_ARRAY", 17 = "GROUP", 18 = "SYMTAB_SHNDX", 19 = "RELR", 0x6ffffff6 = "GNU_HASH", 0x6ffffffd = "GNU_VERDEF", 0x6ffffffe = "GNU_VERNEED", 0x6fffffff = "GNU_VERSYM" } },
+  { if = "ident.class == 1", fields = [
+    { name = "flags", type = "u32", hex = true },
+    { name = "addr", type = "u32", hex = true },
+    { name = "offset", type = "u32" },
+    { name = "size", type = "u32" },
+  ] },
+  { if = "ident.class == 2", fields = [
+    { name = "flags", type = "u64", hex = true },
+    { name = "addr", type = "u64", hex = true },
+    { name = "offset", type = "u64" },
+    { name = "size", type = "u64" },
+  ] },
+  { name = "link", type = "u32" },
+  { name = "info", type = "u32" },
+  { if = "ident.class == 1", fields = [
+    { name = "addralign", type = "u32" },
+    { name = "entsize", type = "u32" },
+  ] },
+  { if = "ident.class == 2", fields = [
+    { name = "addralign", type = "u64" },
+    { name = "entsize", type = "u64" },
+  ] },
+  { name = "label", type = "cstr", at = "names_offset + name", if = "header.shstrndx != 0 && header.shstrndx < header.shnum" },
+  # Without a name table there is nothing to show.
+  { name = "label", type = "ascii[0]", if = "header.shstrndx == 0 || header.shstrndx >= header.shnum" },
+  # NULL and NOBITS sections take no room in the file.
+  { name = "contents", type = "bytes[size]", at = "offset", if = "type != 0 && type != 8 && size != 0" },
+]

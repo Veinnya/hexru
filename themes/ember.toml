@@ -1,0 +1,31 @@
+# Dark and warm, like a dying fire.
+background = "#1a1210"
+text = "#e8d6c3"
+offset = "#7a5a4a"
+zero = "#46322a"
+printable = "#f3c98b"
+whitespace = "#a9b665"
+control = "#d3869b"
+high = "#e78a4e"
+full = "#ea5f55"
+field = "#7fd1c4"
+field_alt = "#99ccff"
+edited = { fg = "#fff1a8", bold = true }
+cursor = { fg = "#1a1210", bg = "#ff9d4d", bold = true }
+cursor_inactive = { fg = "#ff9d4d", bg = "#4a3228" }
+selection = { bg = "#573524" }
+match = { bg = "#6b5416" }
+diff = { bg = "#5a2038" }
+bookmark = { fg = "#ffd36b", bold = true }
+border = "#3d2a23"
+title = { fg = "#f7e6d3", bg = "#281b17", bold = true }
+status = { fg = "#b8977f", bg = "#281b17" }
+mode_normal = { fg = "#1a1210", bg = "#e78a4e", bold = true }
+mode_insert = { fg = "#1a1210", bg = "#a9b665", bold = true }
+mode_replace = { fg = "#1a1210", bg = "#ea5f55", bold = true }
+mode_visual = { fg = "#1a1210", bg = "#d3869b", bold = true }
+error = { fg = "#ff6b5e", bold = true }
+label = "#94705c"
+entropy_low = "#7a5a4a"
+entropy_mid = "#e78a4e"
+entropy_high = "#ea5f55"

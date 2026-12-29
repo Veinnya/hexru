@@ -1,0 +1,31 @@
+# Kanagawa Wave: https://github.com/rebelot/kanagawa.nvim
+background = "#1f1f28"
+text = "#dcd7ba"
+offset = "#727169"
+zero = "#54546d"
+printable = "#dcd7ba"
+whitespace = "#98bb6c"
+control = "#957fb8"
+high = "#7e9cd8"
+full = "#e46876"
+field = "#7aa89f"
+field_alt = "#d27e99"
+edited = { fg = "#ffa066", bold = true }
+cursor = { fg = "#1f1f28", bg = "#c8c093", bold = true }
+cursor_inactive = { fg = "#dcd7ba", bg = "#363646" }
+selection = { bg = "#32384b" }
+match = { bg = "#47403a" }
+diff = { bg = "#462e38" }
+bookmark = { fg = "#7aa89f", bold = true }
+border = "#363646"
+title = { fg = "#dcd7ba", bg = "#16161d", bold = true }
+status = { fg = "#dcd7ba", bg = "#16161d" }
+mode_normal = { fg = "#1f1f28", bg = "#7e9cd8", bold = true }
+mode_insert = { fg = "#1f1f28", bg = "#98bb6c", bold = true }
+mode_replace = { fg = "#1f1f28", bg = "#e46876", bold = true }
+mode_visual = { fg = "#1f1f28", bg = "#957fb8", bold = true }
+error = { fg = "#e46876", bold = true }
+label = "#727169"
+entropy_low = "#727169"
+entropy_mid = "#7e9cd8"
+entropy_high = "#e46876"
