@@ -77,6 +77,20 @@ theme! {
     entropy_high "entropy_high",
 }
 
+impl Theme {
+    /// The style of a byte by its kind.
+    pub fn byte(&self, byte: u8) -> Style {
+        match byte {
+            0 => self.zero,
+            0xff => self.full,
+            b' ' | b'\t' | b'\n' | b'\r' => self.whitespace,
+            0x21..=0x7e => self.printable,
+            0x80.. => self.high,
+            _ => self.control,
+        }
+    }
+}
+
 /// Whether the terminal has a dark or a light background.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Background {

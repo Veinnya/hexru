@@ -16,6 +16,7 @@ use toml::Spanned;
 use toml::de::{DeTable, DeValue};
 
 const MAX_COLUMNS: u16 = 256;
+const MAX_AUTO_COLUMNS: u16 = 256;
 const MAX_INHERITANCE: usize = 8;
 
 #[derive(Debug, Clone)]
@@ -47,6 +48,42 @@ pub enum Columns {
 pub enum OffsetBase {
     Hex,
     Decimal,
+}
+
+impl Columns {
+    /// The most bytes per row that fit: the fixed number or fewer, or a
+    /// multiple of 8 if there is room for that.
+    pub fn fit(self, fits: impl Fn(u16) -> bool) -> u16 {
+        let fits = |n: &u16| fits(*n);
+        if let Columns::Fixed(n) = self {
+            // Hidden bytes could still be edited, so show fewer per row instead.
+            return (1..=n).rev().find(fits).unwrap_or(1);
+        }
+        let mut eights = (8..=MAX_AUTO_COLUMNS).step_by(8).rev();
+        eights
+            .find(fits)
+            .or_else(|| (1..8).rev().find(fits))
+            .unwrap_or(1)
+    }
+}
+
+impl OffsetBase {
+    /// How many digits the offsets take in a file of `len` bytes.
+    pub fn digits(self, len: u64) -> u16 {
+        match self {
+            OffsetBase::Hex if len > 1 << 32 => 16,
+            OffsetBase::Hex => 8,
+            OffsetBase::Decimal => (len.checked_ilog10().unwrap_or(0) as u16 + 1).max(8),
+        }
+    }
+
+    pub fn label(self, offset: u64, digits: u16) -> String {
+        let width = usize::from(digits);
+        match self {
+            OffsetBase::Hex => format!("{offset:0width$x}"),
+            OffsetBase::Decimal => format!("{offset:0width$}"),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

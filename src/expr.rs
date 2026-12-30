@@ -10,7 +10,7 @@ const MAX_DEPTH: usize = 64;
 /// Evaluates an offset. A leading `+` or `-` is relative to the cursor, and
 /// results past the end land on the last byte.
 pub fn eval(input: &str, ctx: &ExprCtx) -> Result<u64, String> {
-    let value = evaluate(input, ctx)?;
+    let value = evaluate(input, ctx.cursor, Some(ctx.len))?;
     if value < 0 {
         return Err("that is before the start of the file".into());
     }
@@ -18,21 +18,31 @@ pub fn eval(input: &str, ctx: &ExprCtx) -> Result<u64, String> {
     Ok(u64::try_from(value).unwrap_or(u64::MAX).min(last))
 }
 
+/// Evaluates an offset counted from the start, which may be past the end.
+/// Without a length, as for a pipe, `end` and `%` are errors.
+pub fn eval_unclamped(input: &str, len: Option<u64>) -> Result<u64, String> {
+    let value = evaluate(input, 0, len)?;
+    if value < 0 {
+        return Err("that is before the start of the file".into());
+    }
+    Ok(u64::try_from(value).unwrap_or(u64::MAX))
+}
+
 /// Evaluates a signed amount such as a shift, in a file of `len` bytes. A
 /// leading sign counts from zero and nothing is clamped.
 pub fn eval_signed(input: &str, len: u64) -> Result<i64, String> {
-    let value = evaluate(input, &ExprCtx { cursor: 0, len })?;
+    let value = evaluate(input, 0, Some(len))?;
     i64::try_from(value).map_err(|_| too_large())
 }
 
-fn evaluate(input: &str, ctx: &ExprCtx) -> Result<i128, String> {
+fn evaluate(input: &str, cursor: u64, len: Option<u64>) -> Result<i128, String> {
     let mut p = Parser {
         rest: input.trim(),
-        ctx,
+        len,
         depth: 0,
     };
     let value = if p.rest.starts_with(['+', '-']) {
-        p.sum(ctx.cursor.into())?
+        p.sum(cursor.into())?
     } else {
         let first = p.product()?;
         p.sum(first)?
@@ -45,11 +55,16 @@ fn evaluate(input: &str, ctx: &ExprCtx) -> Result<i128, String> {
 
 struct Parser<'a> {
     rest: &'a str,
-    ctx: &'a ExprCtx,
+    len: Option<u64>,
     depth: usize,
 }
 
 impl Parser<'_> {
+    fn len(&self) -> Result<u64, String> {
+        let unknown = "`end` and `%` cannot be used: the size is not known";
+        self.len.ok_or_else(|| unknown.into())
+    }
+
     fn eat(&mut self, c: char) -> bool {
         match self.rest.strip_prefix(c) {
             Some(rest) => {
@@ -112,7 +127,7 @@ impl Parser<'_> {
         let (word, rest) = self.rest.split_at(end);
         self.rest = rest.trim_start();
         if word == "end" {
-            return Ok(self.ctx.len.saturating_sub(1).into());
+            return Ok(self.len()?.saturating_sub(1).into());
         }
         let number = match word.strip_prefix("0x") {
             Some(hex) => i128::from_str_radix(hex, 16),
@@ -123,7 +138,7 @@ impl Parser<'_> {
             _ => format!("`{word}` is not an offset or a command"),
         })?;
         if self.eat('%') {
-            let scaled = number.checked_mul(self.ctx.len.into());
+            let scaled = number.checked_mul(self.len()?.into());
             return scaled.map(|n| n / 100).ok_or_else(too_large);
         }
         Ok(number)
@@ -167,6 +182,18 @@ mod tests {
             assert_eq!(at(s), Ok(want), "{s}");
         }
         assert_eq!(eval("end", &ExprCtx { cursor: 0, len: 0 }), Ok(0));
+    }
+
+    #[test]
+    fn unclamped_offsets_and_unknown_sizes() {
+        assert_eq!(eval_unclamped("5000", Some(1000)), Ok(5000));
+        assert_eq!(eval_unclamped("50%", Some(1000)), Ok(500));
+        assert_eq!(eval_unclamped("0x10*2", None), Ok(32));
+        for s in ["end", "50%", "end-4"] {
+            let e = eval_unclamped(s, None).unwrap_err();
+            assert!(e.contains("size is not known"), "{s}: {e}");
+        }
+        assert!(eval_unclamped("-1", Some(9)).is_err());
     }
 
     #[test]

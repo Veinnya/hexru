@@ -4,8 +4,6 @@ use super::layout::Shape;
 use super::put;
 use crate::app::action::Mode;
 use crate::app::{App, Pane, hex_column};
-use crate::config::OffsetBase;
-use crate::config::theme::Theme;
 use crate::search;
 use ratatui::Frame;
 use ratatui::buffer::Buffer;
@@ -15,17 +13,6 @@ use std::ops::Range;
 
 /// Bytes read around the screen so that matches crossing its edge show.
 const MATCH_CONTEXT: u64 = 64;
-
-fn class_style(t: &Theme, byte: u8) -> Style {
-    match byte {
-        0 => t.zero,
-        0xff => t.full,
-        b' ' | b'\t' | b'\n' | b'\r' => t.whitespace,
-        0x21..=0x7e => t.printable,
-        0x80.. => t.high,
-        _ => t.control,
-    }
-}
 
 /// Where the parts of a side start, counted from its left edge.
 struct Grid {
@@ -200,11 +187,7 @@ fn draw_side(buf: &mut Buffer, app: &App, grid: &Grid, area: Rect, side: &Side) 
             put(buf, area, area.x, y, '▸', theme.bookmark);
         }
         if let Some(offset) = *label {
-            let width = usize::from(grid.digits);
-            let label = match app.config.layout.offsets {
-                OffsetBase::Hex => format!("{offset:0width$x}"),
-                OffsetBase::Decimal => format!("{offset:0width$}"),
-            };
+            let label = app.config.layout.offsets.label(offset, grid.digits);
             for (x, c) in (area.x + 1..).zip(label.chars()) {
                 put(buf, area, x, y, c, theme.offset);
             }
@@ -241,7 +224,7 @@ fn draw_side(buf: &mut Buffer, app: &App, grid: &Grid, area: Rect, side: &Side) 
                 match side.fields.get(i).copied().flatten() {
                     Some(false) => theme.field,
                     Some(true) => theme.field_alt,
-                    None => class_style(&theme, b),
+                    None => theme.byte(b),
                 }
             });
             if side.edited.get(i) == Some(&true) {

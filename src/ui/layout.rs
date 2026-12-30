@@ -2,10 +2,8 @@
 
 use super::{inspector, minimap};
 use crate::app::{App, hex_column};
-use crate::config::{Columns, OffsetBase};
+use crate::config::Columns;
 use ratatui::layout::Rect;
-
-const MAX_AUTO_COLUMNS: u16 = 256;
 
 /// The shape of the byte area: one side, or two while comparing.
 #[derive(Clone, Copy)]
@@ -51,16 +49,8 @@ impl Shape {
     }
 
     fn most_columns(&self, app: &App, width: u16) -> u16 {
-        let fits = |n: &u16| self.width(app, *n) <= width;
-        if let Columns::Fixed(n) = app.config.layout.columns {
-            // Hidden bytes could still be edited, so show fewer per row instead.
-            return (1..=n).rev().find(fits).unwrap_or(1);
-        }
-        let mut eights = (8..=MAX_AUTO_COLUMNS).step_by(8).rev();
-        eights
-            .find(fits)
-            .or_else(|| (1..8).rev().find(fits))
-            .unwrap_or(1)
+        let columns = app.config.layout.columns;
+        columns.fit(|n| self.width(app, n) <= width)
     }
 
     /// The left side of `area` and, while comparing, the right one.
@@ -81,11 +71,7 @@ impl Shape {
 
 fn offset_digits(app: &App) -> u16 {
     let last = app.doc.len().max(app.other().map_or(0, |o| o.len()));
-    match app.config.layout.offsets {
-        OffsetBase::Hex if last > 1 << 32 => 16,
-        OffsetBase::Hex => 8,
-        OffsetBase::Decimal => (last.checked_ilog10().unwrap_or(0) as u16 + 1).max(8),
-    }
+    app.config.layout.offsets.digits(last)
 }
 
 pub(super) struct Layout {
