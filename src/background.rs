@@ -31,6 +31,35 @@ pub fn ask() -> (Background, LateReply) {
     }
 }
 
+/// Like `ask`, for a program that does not handle signals. One that arrives in
+/// the meantime takes effect once the terminal is back to normal.
+pub fn ask_undisturbed() -> std::io::Result<Background> {
+    #[cfg(unix)]
+    {
+        use signal_hook::consts::{SIGHUP, SIGINT, SIGQUIT, SIGTERM};
+        use signal_hook::{flag, low_level};
+        use std::sync::Arc;
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+        let done = Arc::new(AtomicBool::new(false));
+        let arrived = Arc::new(AtomicUsize::new(0));
+        for signal in [SIGHUP, SIGINT, SIGQUIT, SIGTERM] {
+            flag::register_conditional_default(signal, done.clone())?;
+            flag::register_usize(signal, arrived.clone(), signal as usize)?;
+        }
+        let (background, _) = ask();
+        // From here on they end the program at once again.
+        done.store(true, Ordering::SeqCst);
+        match arrived.load(Ordering::SeqCst) {
+            0 => {}
+            signal => low_level::emulate_default_handler(signal as i32)?,
+        }
+        Ok(background)
+    }
+    #[cfg(not(unix))]
+    Ok(ask().0)
+}
+
 impl LateReply {
     /// Whether this key is part of the late reply, and not one to act on.
     pub fn swallows(&mut self, key: &KeyEvent) -> bool {

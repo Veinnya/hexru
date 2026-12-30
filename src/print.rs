@@ -58,9 +58,18 @@ pub fn run(file: Option<&Path>, mut config: Config, options: Options) -> anyhow:
         When::Never => false,
         When::Auto => in_terminal && std::env::var_os("NO_COLOR").is_none_or(|v| v.is_empty()),
     };
+    let mut input = input.take(length);
+    let mut first = Vec::new();
     // Not with the output on a pipe: a pager reads the same terminal.
     if colour && in_terminal && config.auto_theme {
-        config.set_background(background::ask().0);
+        // Until something arrives, what feeds a pipe may be using the terminal
+        // itself, as sudo does to ask for a password.
+        first = read_some(&mut input).with_context(unread)?;
+        if first.is_empty() {
+            return Ok(());
+        }
+        let background = background::ask_undisturbed().context("cannot handle signals")?;
+        config.set_background(background);
     }
     let width = terminal::size().ok().filter(|&(w, _)| in_terminal && w > 0);
     let digits = config.layout.offsets.digits(len.unwrap_or(0));
@@ -72,12 +81,27 @@ pub fn run(file: Option<&Path>, mut config: Config, options: Options) -> anyhow:
         squeeze: options.squeeze,
     };
     let out = BufWriter::with_capacity(BUFFER, io::stdout().lock());
-    match dump(input.take(length), start, &format, out) {
+    match dump(first.as_slice().chain(input), start, &format, out) {
         Err(Failure::Read(e)) => Err(e).with_context(unread),
         // Whoever was reading has seen enough.
         Err(Failure::Write(e)) if e.kind() == ErrorKind::BrokenPipe => Ok(()),
         Err(Failure::Write(e)) => Err(e).context("cannot write the output"),
         Ok(()) => Ok(()),
+    }
+}
+
+/// Waits for the first bytes; there are none only at the end.
+fn read_some(input: &mut impl Read) -> io::Result<Vec<u8>> {
+    let mut buffer = vec![0; BUFFER];
+    loop {
+        match input.read(&mut buffer) {
+            Ok(n) => {
+                buffer.truncate(n);
+                return Ok(buffer);
+            }
+            Err(e) if e.kind() == ErrorKind::Interrupted => {}
+            Err(e) => return Err(e),
+        }
     }
 }
 

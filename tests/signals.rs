@@ -282,3 +282,49 @@ fn print_without_input_is_an_error() {
     read_until(&output, &mut seen, message);
     assert_eq!(session.wait(PATIENCE).unwrap().code(), Some(1));
 }
+
+/// What feeds the pipe may be asking for a password on the same terminal.
+#[test]
+fn print_leaves_the_terminal_alone_until_input_arrives() {
+    let folder = tempfile::tempdir().unwrap();
+    let fifo = folder.path().join("fifo");
+    assert!(
+        Command::new("mkfifo")
+            .arg(&fifo)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let args = ["-p", fifo.to_str().unwrap()];
+    let mut session = Session::with("xterm-256color", 12, 80, &args, &[]);
+    let output = session.output();
+    // Opens once hexru has opened its end.
+    let mut input = File::options().write(true).open(&fifo).unwrap();
+    let early = output.recv_timeout(Duration::from_millis(300));
+    assert!(early.is_err(), "{early:?}");
+    assert!(!session.is_raw());
+
+    input.write_all(b"hexru").unwrap();
+    let mut seen = String::new();
+    read_until(&output, &mut seen, QUESTION);
+    session.send(IDENTITY);
+    drop(input);
+    read_until(&output, &mut seen, "hexru\x1b[0m\r\n");
+    assert!(session.wait(PATIENCE).unwrap().success());
+}
+
+#[test]
+fn a_signal_restores_the_terminal_while_print_asks() {
+    for signal in [Signal::TERM, Signal::HUP, Signal::INT, Signal::QUIT] {
+        let args = ["-p", "f.bin"];
+        let mut session = Session::with("xterm-256color", 12, 80, &args, &[]);
+        let output = session.output();
+        let mut seen = String::new();
+        read_until(&output, &mut seen, QUESTION);
+        assert!(session.is_raw());
+        session.signal(signal);
+        let status = session.wait(PATIENCE).expect("hexru goes on");
+        assert_eq!(status.signal(), Some(signal.as_raw()));
+        assert!(!session.is_raw(), "{signal:?}");
+    }
+}
