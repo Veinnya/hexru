@@ -8,6 +8,7 @@ pub mod document;
 pub mod entropy;
 pub mod expr;
 pub mod inspect;
+pub mod print;
 pub mod search;
 pub mod strings;
 pub mod template;
