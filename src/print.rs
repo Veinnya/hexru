@@ -1,13 +1,144 @@
 //! Printing a hex dump, without the editor.
 
 use crate::app::hex_column;
-use crate::config::Layout;
+use crate::background;
 use crate::config::theme::Theme;
+use crate::config::{Columns, Config, Layout};
+use crate::expr;
+use anyhow::{Context, anyhow, bail};
+use ratatui::crossterm::terminal;
 use ratatui::style::{Color, Modifier, Style};
-use std::io::{self, ErrorKind, Read, Write};
+use std::fs::File;
+use std::io::{self, BufWriter, ErrorKind, IsTerminal, Read, Seek, SeekFrom, Write};
+use std::path::Path;
 
 const BUFFER: usize = 64 * 1024;
 const RESET: &str = "\x1b[0m";
+/// Bytes per row where there is no terminal to fit.
+const COLUMNS: u16 = 16;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, clap::ValueEnum)]
+pub enum When {
+    /// In a terminal, unless `NO_COLOR` is set
+    #[default]
+    Auto,
+    Always,
+    Never,
+}
+
+pub struct Options {
+    pub offset: Option<String>,
+    pub length: Option<String>,
+    pub color: When,
+    pub squeeze: bool,
+}
+
+/// Prints `file`, or standard input, to standard output.
+pub fn run(file: Option<&Path>, mut config: Config, options: Options) -> anyhow::Result<()> {
+    let name = file.map_or("standard input".into(), |p| p.display().to_string());
+    let (mut input, len) = match file {
+        Some(path) => Input::open(path).with_context(|| format!("cannot open {name}"))?,
+        None if io::stdin().is_terminal() => {
+            bail!("nothing to print: name a file or pipe something in")
+        }
+        None => (Input::Stream(Box::new(io::stdin().lock())), None),
+    };
+    let number = |text: &Option<String>, what, default| match text {
+        Some(text) => expr::eval_unclamped(text, len).map_err(|e| anyhow!("bad {what}: {e}")),
+        None => Ok(default),
+    };
+    let start = number(&options.offset, "offset", 0)?;
+    let length = number(&options.length, "length", u64::MAX)?;
+    let unread = || format!("cannot read {name}");
+    input.skip(start).with_context(unread)?;
+
+    let in_terminal = io::stdout().is_terminal();
+    let colour = match options.color {
+        When::Always => true,
+        When::Never => false,
+        When::Auto => in_terminal && std::env::var_os("NO_COLOR").is_none_or(|v| v.is_empty()),
+    };
+    // Not with the output on a pipe: a pager reads the same terminal.
+    if colour && in_terminal && config.auto_theme {
+        config.set_background(background::ask().0);
+    }
+    let width = terminal::size().ok().filter(|&(w, _)| in_terminal && w > 0);
+    let digits = config.layout.offsets.digits(len.unwrap_or(0));
+    let format = Format {
+        columns: columns(&config.layout, digits, width.map(|(w, _)| w)),
+        digits,
+        layout: config.layout,
+        theme: colour.then_some(config.theme),
+        squeeze: options.squeeze,
+    };
+    let out = BufWriter::with_capacity(BUFFER, io::stdout().lock());
+    match dump(input.take(length), start, &format, out) {
+        Err(Failure::Read(e)) => Err(e).with_context(unread),
+        // Whoever was reading has seen enough.
+        Err(Failure::Write(e)) if e.kind() == ErrorKind::BrokenPipe => Ok(()),
+        Err(Failure::Write(e)) => Err(e).context("cannot write the output"),
+        Ok(()) => Ok(()),
+    }
+}
+
+enum Input {
+    /// A file of known size.
+    File(File, u64),
+    Stream(Box<dyn Read>),
+}
+
+impl Input {
+    /// Opens a file, and says how long it is if that is known.
+    fn open(path: &Path) -> io::Result<(Input, Option<u64>)> {
+        let mut file = File::open(path)?;
+        let meta = file.metadata()?;
+        if meta.is_dir() {
+            return Err(io::Error::new(ErrorKind::IsADirectory, "is a directory"));
+        }
+        let len = if meta.is_file() {
+            meta.len()
+        } else {
+            // Disks say it this way; pipes and the like fail.
+            let end = file.seek(SeekFrom::End(0)).unwrap_or(0);
+            if end > 0 {
+                file.rewind()?;
+            }
+            end
+        };
+        // Files in /proc say 0 and still have something to read.
+        Ok(match len {
+            0 => (Input::Stream(Box::new(file)), None),
+            _ => (Input::File(file, len), Some(len)),
+        })
+    }
+
+    fn skip(&mut self, n: u64) -> io::Result<()> {
+        match self {
+            Input::File(file, len) => file.seek(SeekFrom::Start(n.min(*len)))?,
+            Input::Stream(stream) => io::copy(&mut stream.take(n), &mut io::sink())?,
+        };
+        Ok(())
+    }
+}
+
+impl Read for Input {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        match self {
+            Input::File(file, _) => file.read(buf),
+            Input::Stream(stream) => stream.read(buf),
+        }
+    }
+}
+
+/// Bytes per row, in a terminal of this width if there is one.
+fn columns(layout: &Layout, digits: u16, width: Option<u16>) -> u16 {
+    let row = |n| digits + 2 + hex_column(n - 1, layout.group) + 2 + 2 + n;
+    match (width, layout.columns) {
+        (Some(width), columns) => columns.fit(|n| row(n) <= width),
+        (None, Columns::Fixed(n)) => n,
+        (None, Columns::Auto) => COLUMNS,
+    }
+}
 
 pub struct Format {
     /// Bytes per row, at least 1.

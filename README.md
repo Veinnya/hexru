@@ -12,6 +12,7 @@ A fast, configurable hex editor for the terminal, written in Rust with
 - Bookmarks that follow your edits, a searchable list of the strings in a file,
   and an entropy minimap of its overall shape.
 - Compare two files side by side, and jump from one difference to the next.
+- Print a coloured hex dump to the terminal, from a file or a pipe.
 - 21 themes, your own themes, and any key you like. Config changes apply
   while hexru runs.
 
@@ -29,6 +30,8 @@ cargo install --path .
 hexru firmware.bin
 hexru --readonly --offset 0x200 disk.img
 hexru old.bin --diff new.bin
+hexru -p -o 0x200 -n 64 disk.img
+curl -s https://example.com | hexru -p
 ```
 
 | Keys | Action |
@@ -58,6 +61,33 @@ hexru old.bin --diff new.bin
 
 The mouse selects and scrolls. While typing a search, a command or a palette
 filter, the arrow keys, `home` and `end` move within the line.
+
+### Print
+
+`hexru --print FILE`, or `-p`, prints the bytes and exits instead of opening
+the editor. Without a file it prints what is piped in, as it arrives.
+
+```
+00000000  7f 45 4c 46 02 01 01 00  00 00 00 00 00 00 00 00  .ELF............
+```
+
+| Option | Does |
+|---|---|
+| `-o`, `--offset` | where to start; past the end, nothing is printed |
+| `-n`, `--length` | how many bytes to print, written like an offset |
+| `--color` | `always`, `never`, or `auto` (the default), which is only in a terminal and not if `NO_COLOR` is set |
+| `--no-squeezing` | print repeated rows too |
+
+Rows that repeat the one before are left out, with one `*` in their place. The
+last row always shows. The size of a pipe is not known, so `end` and `50%` do
+not work there.
+
+The theme and the `[layout]` settings for bytes per row, groups, digits and
+offsets apply. Rows fit the terminal, or have 16 bytes if the output goes
+elsewhere and `columns` is `"auto"`. To page in colour, use
+`hexru -p --color always FILE | less -R`. hexru does not ask for the background
+colour then, so on a light terminal add a theme, such as
+`--theme catppuccin-latte`.
 
 ### Search
 

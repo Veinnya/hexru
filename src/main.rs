@@ -4,6 +4,7 @@ use hexru::app::{App, OpenOptions};
 use hexru::background::{self, LateReply};
 use hexru::bookmarks;
 use hexru::config::{self, Config, watch};
+use hexru::print;
 use hexru::ui;
 use ratatui::DefaultTerminal;
 use ratatui::crossterm::event::{
@@ -21,8 +22,8 @@ use std::time::Duration;
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
-    /// File to open
-    #[arg(required_unless_present = "print_config")]
+    /// File to open; with --print, standard input if left out
+    #[arg(required_unless_present_any = ["print_config", "print"])]
     file: Option<PathBuf>,
     /// Never change the file
     #[arg(short, long)]
@@ -30,6 +31,24 @@ struct Cli {
     /// Start at an offset, such as 0x100, end or 50%
     #[arg(short, long, value_name = "EXPR", allow_hyphen_values = true)]
     offset: Option<String>,
+    /// Print the bytes and exit
+    #[arg(short, long, conflicts_with = "diff")]
+    print: bool,
+    /// Print at most this many bytes
+    #[arg(
+        short = 'n',
+        long,
+        value_name = "EXPR",
+        requires = "print",
+        allow_hyphen_values = true
+    )]
+    length: Option<String>,
+    /// Whether to print in colour [default: auto]
+    #[arg(long, value_name = "WHEN", requires = "print")]
+    color: Option<print::When>,
+    /// Print repeated rows too, instead of one *
+    #[arg(long, requires = "print")]
+    no_squeezing: bool,
     /// Compare with a second file
     #[arg(long, value_name = "PATH")]
     diff: Option<PathBuf>,
@@ -55,10 +74,10 @@ fn main() -> ExitCode {
 }
 
 fn start(cli: Cli) -> anyhow::Result<()> {
-    let Some(file) = cli.file.filter(|_| !cli.print_config) else {
+    if cli.print_config {
         print!("{}", config::default_toml());
         return Ok(());
-    };
+    }
     if let Some(path) = &cli.config {
         std::fs::metadata(path).with_context(|| format!("cannot open {}", path.display()))?;
     }
@@ -72,6 +91,19 @@ fn start(cli: Cli) -> anyhow::Result<()> {
     {
         bail!("no theme `{name}`; there are {}", config.theme_list());
     }
+    if cli.print {
+        for problem in problems {
+            eprintln!("hexru: {problem}");
+        }
+        let options = print::Options {
+            offset: cli.offset,
+            length: cli.length,
+            color: cli.color.unwrap_or_default(),
+            squeeze: !cli.no_squeezing,
+        };
+        return print::run(cli.file.as_deref(), config, options);
+    }
+    let file = cli.file.context("no file to open")?;
     let templates = config_path.as_ref().map(|p| p.with_file_name("templates"));
     let options = OpenOptions {
         readonly: cli.readonly,

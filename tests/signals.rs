@@ -30,6 +30,11 @@ impl Session {
     }
 
     fn on(term: &str, rows: u16, columns: u16) -> Session {
+        Session::with(term, rows, columns, &["f.bin"], &[])
+    }
+
+    /// Run in a folder with `f.bin`.
+    fn with(term: &str, rows: u16, columns: u16, args: &[&str], env: &[(&str, &str)]) -> Session {
         let master = openpt(OpenptFlags::RDWR | OpenptFlags::NOCTTY).unwrap();
         grantpt(&master).unwrap();
         unlockpt(&master).unwrap();
@@ -47,14 +52,15 @@ impl Session {
         };
         tcsetwinsize(&slave, size).unwrap();
         let dir = tempfile::tempdir().unwrap();
-        let file = dir.path().join("f.bin");
-        std::fs::write(&file, [b'a'; 4096]).unwrap();
+        std::fs::write(dir.path().join("f.bin"), [b'a'; 4096]).unwrap();
         let child = Command::new(env!("CARGO_BIN_EXE_hexru"))
-            .arg(file)
+            .args(args)
+            .current_dir(dir.path())
             .env("TERM", term)
             .env_remove("NO_COLOR")
             .env("XDG_STATE_HOME", dir.path())
             .env("XDG_CONFIG_HOME", dir.path())
+            .envs(env.iter().copied())
             .stdin(slave.try_clone().unwrap())
             .stdout(slave.try_clone().unwrap())
             .stderr(slave.try_clone().unwrap())
@@ -218,4 +224,61 @@ fn a_signal_restores_the_terminal_while_it_is_asked() {
     let status = session.wait(PATIENCE).expect("hexru goes on");
     assert_eq!(status.signal(), Some(Signal::TERM.as_raw()));
     assert!(!session.is_raw());
+}
+
+#[test]
+fn print_fits_the_terminal() {
+    for (columns, bytes) in [(60, 8), (75, 8), (76, 16), (80, 16)] {
+        let mut session = Session::with("dumb", 12, columns, &["-p", "f.bin"], &[]);
+        let output = session.output();
+        let mut seen = String::new();
+        // The end of the last row.
+        read_until(
+            &output,
+            &mut seen,
+            &format!("{}\x1b[0m\r\n", "a".repeat(bytes)),
+        );
+        read_until(&output, &mut seen, &format!("{:08x}", 4096 - bytes));
+        assert!(
+            !seen.contains(&"a".repeat(bytes + 1)),
+            "{columns}: {seen:?}"
+        );
+        assert!(!seen.contains("\x1b[?"), "{seen:?}");
+        assert!(session.wait(PATIENCE).unwrap().success());
+        assert!(!session.is_raw());
+    }
+}
+
+#[test]
+fn print_obeys_no_color() {
+    let args = ["-p", "f.bin"];
+    let mut session = Session::with("xterm-256color", 12, 80, &args, &[("NO_COLOR", "1")]);
+    let output = session.output();
+    let mut seen = String::new();
+    read_until(&output, &mut seen, "00000ff0  61 61");
+    assert!(!seen.contains('\x1b'), "{seen:?}");
+    assert!(session.wait(PATIENCE).unwrap().success());
+}
+
+#[test]
+fn print_suits_the_terminals_background() {
+    let mut session = Session::with("xterm-256color", 12, 80, &["-p", "f.bin"], &[]);
+    let output = session.output();
+    let mut seen = String::new();
+    read_until(&output, &mut seen, QUESTION);
+    session.send(&format!("\x1b]11;rgb:ffff/ffff/ffff\x07{IDENTITY}"));
+    // The text colour of catppuccin-latte.
+    read_until(&output, &mut seen, "38;2;76;79;105m61");
+    assert!(session.wait(PATIENCE).unwrap().success());
+    assert!(!session.is_raw());
+}
+
+#[test]
+fn print_without_input_is_an_error() {
+    let mut session = Session::with("dumb", 12, 80, &["-p"], &[]);
+    let output = session.output();
+    let mut seen = String::new();
+    let message = "hexru: nothing to print: name a file or pipe something in";
+    read_until(&output, &mut seen, message);
+    assert_eq!(session.wait(PATIENCE).unwrap().code(), Some(1));
 }
