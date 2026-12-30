@@ -2841,9 +2841,9 @@ fn without_a_template_t_says_how() {
 }
 
 #[test]
-fn the_readme_examples_parse() {
-    let readme = include_str!("../README.md");
-    let examples: Vec<&str> = readme
+fn the_manual_examples_parse() {
+    let manual = include_str!("../manual/templates.md");
+    let examples: Vec<&str> = manual
         .split("\n```toml\n")
         .skip(1)
         .map(|rest| rest.split("\n```").next().unwrap())
